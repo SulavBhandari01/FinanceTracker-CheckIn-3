@@ -1,70 +1,30 @@
 
 # FinanceTracker
 
-## Project Check-in 3: High-Level Integration and Demonstration
+## Project Check-in 3
 
-## 1. Project Overview
+## 1. Introduction
 
-FinanceTracker is a mobile application designed to help international students manage their personal finances. The application allows users to record their income and expenses, view their financial activities, and understand their spending habits.
+FinanceTracker is a mobile application that helps international students manage their personal finances. Users can record income and expenses, check their balance and view their spending history.
 
-The main goal of this project is to connect a normalized relational database with a mobile application using an API and Object-Relational Mapping (ORM). The project also focuses on data integrity, input validation, authentication, and application testing.
+For this check-in, we worked on connecting the database to the mobile application, testing the application and handling invalid user inputs.
 
-## 2. Application Features
-
-- User account creation
-- User sign-in and logout
-- Personal financial dashboard
-- Income and expense tracking
-- Transaction categorization
-- Transaction history
-- Income and expense analytics
-- Profile picture customization
-- Balance visibility control
-- Light and dark mode
-
-## 3. Technology Stack
+## 2. Technologies Used
 
 | Component | Technology |
 |---|---|
-| Mobile Frontend | React Native and Expo |
-| Backend | Node.js and Express.js |
-| Programming Language | TypeScript |
+| Frontend | React Native and Expo |
+| Backend | Node.js and Express |
+| Language | TypeScript |
 | Database | PostgreSQL |
-| Database Hosting | Neon |
 | ORM | Prisma |
-| API | REST API |
-| Authentication | JSON Web Token (JWT) |
-| Backend Deployment | Vercel |
-| Version Control | Git and GitHub |
-| Mobile Testing | Expo Go on iOS |
+| Database Hosting | Neon |
+| Backend Hosting | Vercel |
+| Authentication | JWT |
 
-## 4. Application Architecture
+## 3. Database Integration
 
-The application is divided into four main layers: the mobile frontend, the backend API, the ORM layer, and the database.
-
-```mermaid
-flowchart TD
-    A[Mobile Application - React Native and Expo]
-    B[REST API - Express.js]
-    C[Prisma ORM]
-    D[PostgreSQL Database - Neon]
-
-    A <--> B
-    B <--> C
-    C <--> D
-```
-
-The mobile application provides the interface through which users interact with the system. The REST API handles requests from the mobile application. Prisma acts as a connection between the backend and the PostgreSQL database.
-
-This structure separates the user interface, application logic, and database operations, making the application easier to maintain and update.
-
-## 5. Database and ORM Integration
-
-The project uses PostgreSQL as its relational database and Prisma as its ORM.
-
-Prisma allows the backend to interact with the database using TypeScript instead of writing raw SQL for every database operation.
-
-The database supports information related to:
+The database consists of six main tables.
 
 - Users
 - Categories
@@ -73,178 +33,57 @@ The database supports information related to:
 - Currencies
 - Exchange rates
 
-The database was designed using normalization principles to reduce unnecessary data duplication and maintain data integrity.
+We normalized the database to reduce data duplication and maintain relationships between tables.
 
-The database schema and normalization process are available in:
+The mobile application communicates with the backend through REST APIs. The backend uses Prisma to access the PostgreSQL database.
 
-[Database Design Documentation](docs/database-design.md)
+For example, when a user registers, the account information is sent to the backend. The backend validates the information and uses Prisma to create the user record.
 
-The Prisma schema defines the database models, relationships, and constraints.
+The database design and normalization details can be found in the following files.
 
-### Example of Application Integration
+[Database Design](docs/database-design.md)
 
-When a user creates an account:
+[Normalization](assignment/checkin-2-normalization.md)
 
-1. The user enters account information in the mobile application.
-2. The application sends a request to the registration API.
-3. The backend processes and validates the request.
-4. Prisma communicates with the PostgreSQL database.
-5. The user account is created if the request is valid.
-6. The backend returns a response to the mobile application.
+[Prisma Schema](prisma/schema.prisma)
 
-This process demonstrates how the mobile application communicates with the relational database through the API and ORM layers.
+### Validation and Authentication
 
-## 6. Front-End Integrity and Validation
+The application has forms for registration, login and transaction entry.
 
-Input validation is important because incorrect or incomplete data can cause application errors and affect database integrity.
+The validation requirements include checking required fields, email formats, login credentials and transaction amounts.
 
-The application includes forms for account creation, login, and financial transactions.
+We use JWT for authentication. Protected API requests require an authentication token.
 
-The following validation requirements are considered during application testing:
+Database credentials and authentication secrets are stored in environment variables.
 
-- Required fields should not be left empty.
-- Email addresses should follow a valid format.
-- Incorrect login credentials should be rejected.
-- Transaction amounts should be valid positive numbers.
-- Required transaction information should be provided.
-- Invalid requests should display appropriate error messages.
-- Unauthorized users should not access protected API endpoints.
-
-Validation at the frontend helps prevent unnecessary requests from reaching the backend. Backend validation and database constraints provide additional protection.
-
-The actual validation results are documented in the testing section.
-
-## 7. Authentication and Security
-
-The application uses JSON Web Tokens (JWT) for authentication.
-
-After a successful login, the backend returns an authentication token. This token is used when communicating with protected API endpoints.
-
-Authenticated API requests use the following header:
-
-```text
-Authorization: Bearer <token>
-```
-
-Sensitive information such as database credentials and JWT secrets is managed through environment variables and should not be uploaded to GitHub.
-
-## 8. Main API Endpoints
+## 4. API Endpoints
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | /api/auth/register | Create a user account |
-| POST | /api/auth/login | Authenticate a user |
-| GET | /api/categories | Retrieve categories |
-| POST | /api/categories | Create a category |
-| GET | /api/currencies | Retrieve currencies |
-| POST | /api/exchange-rates | Add exchange rates |
-| GET | /api/transactions | Retrieve transactions |
-| POST | /api/transactions | Create a transaction |
-| GET | /api/budgets | Retrieve budgets |
-| POST | /api/budgets | Create a budget |
-| GET | /api/reports/monthly | Retrieve a monthly financial report |
+| POST | /api/auth/register | Register user |
+| POST | /api/auth/login | Login |
+| GET | /api/categories | Get categories |
+| POST | /api/categories | Add category |
+| GET | /api/currencies | Get currencies |
+| POST | /api/exchange-rates | Add exchange rate |
+| GET | /api/transactions | Get transactions |
+| POST | /api/transactions | Add transaction |
+| GET | /api/budgets | Get budgets |
+| POST | /api/budgets | Add budget |
+| GET | /api/reports/monthly | Get monthly report |
 
-Example monthly report request:
+## 5. Running the Application
 
-```text
-/api/reports/monthly?month=2026-09-01
-```
+### Backend
 
-## 9. Project Setup and Installation
-
-### Prerequisites
-
-- Node.js
-- npm
-- Git
-- Docker Desktop for local database setup
-- Expo Go for mobile testing
-
-### Backend Setup
-
-Install the project dependencies:
+Install the dependencies.
 
 ```bash
-npm install
+npm ci
 ```
 
-Create the environment configuration file:
-
-```bash
-cp .env.example .env
-```
-
-Configure the required environment variables for the database and authentication.
-
-Start the local PostgreSQL database:
-
-```bash
-docker compose up -d postgres
-```
-
-Run the database migration:
-
-```bash
-npx prisma migrate dev --name init
-```
-
-Seed the database:
-
-```bash
-npm run prisma:seed
-```
-
-Start the backend:
-
-```bash
-npm run dev
-```
-
-The local API runs at:
-
-```text
-http://localhost:3000
-```
-
-### Mobile Application Setup
-
-Navigate to the mobile application directory:
-
-```bash
-cd mobile
-```
-
-Install the dependencies:
-
-```bash
-npm install
-```
-
-Configure the API URL in the mobile `.env` file:
-
-```text
-EXPO_PUBLIC_API_URL=https://finance-tracker-1gxx.vercel.app
-```
-
-Start the Expo development server:
-
-```bash
-npx expo start -c
-```
-
-If there are network connection issues, use tunnel mode:
-
-```bash
-npx expo start -c --tunnel
-```
-
-Scan the QR code using an iOS or Android device with Expo Go installed.
-
-## 10. Backend Deployment
-
-The backend is deployed using Vercel, and the PostgreSQL database is hosted using Neon.
-
-The following environment variables are required for the production backend:
+Create a local .env file with the following environment variables.
 
 ```text
 DATABASE_URL
@@ -252,186 +91,191 @@ DATABASE_URL_UNPOOLED
 JWT_SECRET
 ```
 
-### Deployed API
+Configure the database variables for the local PostgreSQL instance and set a JWT secret.
+
+Start the database and backend.
+
+```bash
+docker compose up -d postgres
+npx prisma migrate deploy
+npm run prisma:seed
+npm run dev
+```
+
+Local backend URL:
+
+http://localhost:3000
+
+### Mobile Application
+
+```bash
+cd mobile
+npm install
+```
+
+Set the API URL in the mobile .env file.
+
+```text
+EXPO_PUBLIC_API_URL=https://finance-tracker-1gxx.vercel.app
+```
+
+Start Expo.
+
+```bash
+npx expo start -c --tunnel
+```
+
+Scan the QR code using Expo Go.
+
+### Deployment
+
+The backend is hosted on Vercel and the database is hosted on Neon.
+
+Backend URL:
 
 https://finance-tracker-1gxx.vercel.app/
 
-### Health Check
+Health check:
 
 https://finance-tracker-1gxx.vercel.app/health
 
-### Backend Verification
+## 6. Application Testing
 
-The following commands can be used to validate the Prisma schema, generate the Prisma client, and build the backend:
+We tested the application on an iPhone using Expo Go.
 
-```bash
-npx prisma validate
-npx prisma generate
-npm run build
-```
-
-
-## 11. Application Testing
-
-The mobile application demonstration was recorded using Expo Go on a physical iPhone. Testing was performed to verify the core application features, financial calculations, authentication, and input validation.
-
-### 11.1 Required Test Cases
-
-| Test ID | Test Case | Expected Result | Actual Result | Status |
+| ID | Test Case | Expected Result | Actual Result | Status |
 |---|---|---|---|---|
-| TC-01 | Create a new account | A new user account is created | Not verified during testing | Not verified |
-| TC-02 | Register with an invalid email | Validation error is displayed | Not tested separately | Not verified |
-| TC-03 | Submit empty password | Login is rejected | Validation failed message displayed | Pass |
-| TC-04 | Sign in with valid credentials | User accesses the dashboard | Dashboard opened successfully | Pass |
-| TC-05 | Sign in with incorrect credentials | Login is rejected | Invalid email or password message displayed | Pass |
-| TC-06 | Add an income transaction | Income is recorded | Total income of $1,300 displayed | Pass |
-| TC-07 | Add an expense transaction | Expense is recorded | Total expenses of $300 displayed | Pass |
-| TC-08 | Enter an invalid transaction amount | Invalid amount is rejected | Not tested | Not verified |
-| TC-09 | View the dashboard | Correct financial information is displayed | Final balance of $1,000 displayed | Pass |
-| TC-10 | View expense analytics | Expense information is displayed | Expense analytics displayed correctly | Pass |
-| TC-11 | View income analytics | Income information is displayed | Income analytics displayed correctly | Pass |
-| TC-12 | Change the profile picture | Profile picture is updated | Not verified during testing | Not verified |
-| TC-13 | Switch application theme | Application theme changes | Light and dark modes displayed | Pass |
-| TC-14 | Hide or show the balance | Balance visibility changes | Balance visibility changed successfully | Pass |
-| TC-15 | Logout | User returns to the authentication screen | Authentication screen displayed | Pass |
-| TC-16 | Submit invalid login input | Validation error is displayed | Validation failed message displayed | Pass |
-| TC-17 | View transaction history | Recent transactions are displayed | Transaction history updated successfully | Pass |
+| TC-01 | Create account | Account created | Not tested | Not verified |
+| TC-02 | Invalid registration email | Error displayed | Not tested | Not verified |
+| TC-03 | Empty password | Login rejected | Validation failed | Pass |
+| TC-04 | Valid login | Dashboard opens | Dashboard opened | Pass |
+| TC-05 | Incorrect password | Login rejected | Error displayed | Pass |
+| TC-06 | Add income | Income recorded | $1300 displayed | Pass |
+| TC-07 | Add expense | Expense recorded | $300 displayed | Pass |
+| TC-08 | Invalid transaction amount | Input rejected | Not tested | Not verified |
+| TC-09 | Check balance | Correct balance | $1000 displayed | Pass |
+| TC-10 | Expense analytics | Expense data displayed | Displayed | Pass |
+| TC-11 | Income analytics | Income data displayed | Displayed | Pass |
+| TC-12 | Change profile picture | Picture updated | Not tested | Not verified |
+| TC-13 | Change theme | Theme changes | Theme changed | Pass |
+| TC-14 | Hide balance | Balance hidden | Balance hidden | Pass |
+| TC-15 | Logout | Login screen opens | Login screen opened | Pass |
+| TC-16 | Invalid login input | Error displayed | Validation failed | Pass |
+| TC-17 | Transaction history | Transactions displayed | History updated | Pass |
 
-### 11.2 Financial Calculation Verification
+### Balance Calculation
 
-The following transactions were entered during the mobile application demonstration.
+We entered the following transactions during the demonstration.
 
-| Transaction | Type | Amount | Running Balance |
+| Transaction | Type | Amount | Balance |
 |---|---|---:|---:|
-| Initial balance | - | $0 | $0 |
-| Company salary | Income | $1,000 | $1,000 |
-| Netflix subscription | Expense | $200 | $800 |
+| Starting balance | | $0 | $0 |
+| Salary | Income | $1000 | $1000 |
+| Netflix | Expense | $200 | $800 |
 | Clothing | Expense | $100 | $700 |
-| Allowance from mother | Income | $300 | $1,000 |
+| Allowance | Income | $300 | $1000 |
 
-- Total income: $1,300
-- Total expenses: $300
-- Final balance: $1,000
+Total income: $1300
 
-The final balance displayed in the application matched the expected calculation.
+Total expenses: $300
 
-### 11.3 Input Validation and Error Handling
+Final balance: $1000
 
-Additional authentication tests were performed to verify that the application rejects invalid inputs and displays error messages instead of allowing unsuccessful login attempts.
+The balance displayed in the application matched our calculation.
 
-#### Test 1: Invalid Login Input
+### Invalid Input Testing
 
-An invalid email address and an empty password were submitted. The application rejected the input and displayed a "Validation failed" message.
+We performed three additional login tests.
 
-![Invalid Login Input](screenshots/invalid_login.jpg)
+#### Invalid Login Input
 
-#### Test 2: Empty Password
+We entered an invalid email and left the password empty. The application displayed a validation error.
 
-A valid email format was entered while the password field was left empty. The application rejected the login attempt and displayed a "Validation failed" message.
+![Invalid Login](screenshots/invalid_login.jpg)
 
-![Empty Password Validation](screenshots/empty_password.png)
+#### Empty Password
 
-#### Test 3: Incorrect Login Credentials
+We entered a valid email format and left the password empty. The application rejected the login attempt.
 
-An incorrect password was entered for a registered email address. The application rejected the login attempt and displayed an "Invalid email or password" message.
+![Empty Password](screenshots/empty_password.png)
 
-![Incorrect Password Validation](screenshots/incorrect_password.jpg)
+#### Incorrect Password
 
-### 11.4 Testing Summary
+We entered an incorrect password. The application displayed an invalid email or password message.
 
-- Total test cases: 17
-- Passed: 13
-- Failed: 0
-- Not verified: 4
+![Incorrect Password](screenshots/incorrect_password.jpg)
 
-The observed test results demonstrate that the core application features, financial calculations, and authentication error handling work as expected in the tested scenarios.
+### Test Results
 
-The demonstration video provides evidence of successful application functionality, while the additional screenshots provide evidence of invalid input handling.
+Total tests: 17
 
-Tests that were not performed or observed are marked as not verified. The screenshots demonstrate user-facing error handling but do not independently establish whether validation occurs before an API request or at the backend.
- 
+Passed: 13
 
+Failed: 0
 
-## 12. Overcoming Abstraction Roadblocks
+Not verified: 4
 
-Prisma ORM simplifies database operations by allowing developers to interact with PostgreSQL through TypeScript. However, database configuration, schema migrations, and integrity constraints sometimes require investigation beyond the ORM layer.
+The additional login tests were performed separately from the demonstration video. We confirmed that invalid inputs were rejected but did not separately verify whether the errors came from the frontend or backend.
 
-### 12.1 Problem Encountered
+## 7. Overcoming Abstraction Roadblocks
 
-During local database verification, Prisma failed to execute the migration status command:
+While checking the database locally, we encountered an error when running the following command.
 
 ```bash
 npx prisma migrate status
 ```
 
-The following error was returned:
+Error received:
 
 ```text
 Error code: P1012
 Environment variable not found: DATABASE_URL_UNPOOLED.
 ```
 
-The error prevented Prisma from completing its configuration validation and connecting to the database.
+We checked the project directory and found that the local database environment configuration was missing.
 
-### 12.2 Root Cause Analysis
-
-The Prisma schema required two database connection environment variables:
-
-- DATABASE_URL
-- DATABASE_URL_UNPOOLED
-
-Inspection of the local project directory revealed that the required environment configuration was missing.
-
-Instead of modifying the application code or the deployed database, a local PostgreSQL 16 database was started using Docker.
+We started PostgreSQL using Docker.
 
 ```bash
 docker compose up -d postgres
 docker compose exec postgres pg_isready
 ```
 
-PostgreSQL confirmed that it was accepting connections.
-
-The required environment variables were then configured to point to the local PostgreSQL database.
-
-### 12.3 Resolution
-
-After configuring the database connection, the existing Prisma migrations were applied.
+After confirming that PostgreSQL was running, we configured the required database environment variables and ran the migrations.
 
 ```bash
 npx prisma migrate deploy
-```
-
-Both migrations were successfully applied:
-
-- 20260917142607_init
-- 20260925150000_add_username
-
-The migration status was checked again:
-
-```bash
 npx prisma migrate status
 ```
 
-The following result confirmed successful migration deployment:
+Both migrations were applied successfully.
+
+```text
+20260917142607_init
+20260925150000_add_username
+```
+
+Prisma returned the following result.
 
 ```text
 Database schema is up to date!
 ```
 
-### 12.4 Investigating Beyond the ORM Layer
+### Direct SQL Verification
 
-Although Prisma reported that the migrations were successfully applied, direct SQL queries were executed to independently verify the underlying PostgreSQL schema and database integrity constraints.
+We wanted to check whether the username constraints were actually created in PostgreSQL instead of relying only on the Prisma migration status.
 
-The username migration was selected for investigation because it introduces a required and unique username field while accounting for existing user records.
+The username migration adds a username column, assigns usernames to existing accounts when present and applies the required database constraints.
 
-The migration performs four operations:
+We used the PostgreSQL command line to run SQL queries directly.
 
-1. Adds the username column to the users table.
-2. Generates usernames for existing accounts.
-3. Applies the NOT NULL constraint.
-4. Creates a unique index to prevent duplicate usernames.
+```bash
+docker compose exec postgres psql -U postgres -d finance_tracker
+```
 
-#### SQL Query 1: Verify the Username Column
+### Query 1
+
+Check whether the username column exists and allows null values.
 
 ```sql
 SELECT column_name, data_type, is_nullable
@@ -440,15 +284,17 @@ WHERE table_name = 'users'
 AND column_name = 'username';
 ```
 
-Actual result:
+Result:
 
 | column_name | data_type | is_nullable |
 |---|---|---|
 | username | text | NO |
 
-The result confirmed that the username column exists and does not permit NULL values.
+This confirmed that the username column does not allow null values.
 
-#### SQL Query 2: Verify the Unique Index
+### Query 2
+
+Check whether the username has a unique index.
 
 ```sql
 SELECT indexname, indexdef
@@ -457,75 +303,23 @@ WHERE tablename = 'users'
 AND indexname = 'users_username_key';
 ```
 
-Actual result:
+Result:
 
 ```sql
 CREATE UNIQUE INDEX users_username_key
 ON public.users USING btree (username);
 ```
 
-The result confirmed that PostgreSQL enforces username uniqueness through a database-level unique index.
+This confirmed that PostgreSQL prevents duplicate usernames.
 
-Both queries were executed directly through the PostgreSQL command-line interface (psql), bypassing Prisma's ORM query abstraction.
+Using SQL directly helped us verify the database constraints without relying on Prisma.
 
-### 12.5 Troubleshooting Results
+We performed this verification on the local Docker database. No changes were made to the deployed Neon database. We did not separately test the migration with existing user records.
 
-| Verification | Result |
-|---|---|
-| Database configuration error identified | Successful |
-| Local PostgreSQL connection established | Successful |
-| Initial database migration applied | Successful |
-| Username migration applied | Successful |
-| Migration status verified | Successful |
-| Username NOT NULL constraint verified | Successful |
-| Username unique index verified | Successful |
+## 8. Demonstration Video
 
-### 12.6 Lessons Learned
+The demonstration was recorded on an iPhone using Expo Go.
 
-This troubleshooting exercise demonstrated that ORM tools simplify application development but do not eliminate the need to understand the underlying database.
+The video shows login, the dashboard, income and expense entry, transaction history, analytics, balance visibility, theme switching and logout.
 
-Direct SQL queries provided independent verification of database structures and integrity constraints rather than relying exclusively on Prisma's migration status.
-
-The exercise also reinforced the importance of environment configuration, schema migrations, database constraints, and SQL-based troubleshooting.
-
-All troubleshooting and verification were performed in an isolated local PostgreSQL environment without modifying the deployed production database or application source code.
-
-## 13. Mobile Application Demonstration
-
-The demonstration video shows FinanceTracker running on a physical iPhone.
-
-The video demonstrates the application's main features, including user authentication, the financial dashboard, transaction management, analytics, profile customization, theme switching, and logout.
-
-### Demo Video
-
-[Watch FinanceTracker Application Demo](FinanceTracker_Demo.mp4)
-
-## 14. Learning Outcomes
-
-Through this project, we gained practical experience in:
-
-- Designing and working with a normalized relational database.
-- Connecting a mobile application to a backend API.
-- Using Prisma ORM with PostgreSQL.
-- Implementing user authentication.
-- Working with frontend and backend validation.
-- Testing mobile application features.
-- Deploying a backend application.
-- Using Git and GitHub for project collaboration.
-- Understanding the importance of debugging at the database level.
-
-## 15. Conclusion
-
-FinanceTracker demonstrates how a relational database can be integrated with a mobile application using modern development tools.
-
-The project combines database design, ORM, REST APIs, authentication, and mobile application development into a single application.
-
-It provides a simple way for international students to manage their personal finances while demonstrating the practical application of database management concepts.
-
----
-
-**Project Check-in 3**
-
-**Database Management**
-
-**FinanceTracker**
+[FinanceTracker Demo Video](FinanceTracker_Demo.mp4)
