@@ -270,56 +270,225 @@ npx prisma generate
 npm run build
 ```
 
+
 ## 11. Application Testing
 
-The mobile application demonstration was recorded using Expo Go on a physical iPhone.
+The mobile application demonstration was recorded using Expo Go on a physical iPhone. Testing was performed to verify the core application features, financial calculations, authentication, and input validation.
 
-The purpose of testing is to verify that the core features work correctly and that the application handles user inputs appropriately.
+### 11.1 Required Test Cases
 
-### Required Test Cases
+| Test ID | Test Case | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| TC-01 | Create a new account | A new user account is created | Not verified during testing | Not verified |
+| TC-02 | Register with an invalid email | Validation error is displayed | Not tested separately | Not verified |
+| TC-03 | Submit empty password | Login is rejected | Validation failed message displayed | Pass |
+| TC-04 | Sign in with valid credentials | User accesses the dashboard | Dashboard opened successfully | Pass |
+| TC-05 | Sign in with incorrect credentials | Login is rejected | Invalid email or password message displayed | Pass |
+| TC-06 | Add an income transaction | Income is recorded | Total income of $1,300 displayed | Pass |
+| TC-07 | Add an expense transaction | Expense is recorded | Total expenses of $300 displayed | Pass |
+| TC-08 | Enter an invalid transaction amount | Invalid amount is rejected | Not tested | Not verified |
+| TC-09 | View the dashboard | Correct financial information is displayed | Final balance of $1,000 displayed | Pass |
+| TC-10 | View expense analytics | Expense information is displayed | Expense analytics displayed correctly | Pass |
+| TC-11 | View income analytics | Income information is displayed | Income analytics displayed correctly | Pass |
+| TC-12 | Change the profile picture | Profile picture is updated | Not verified during testing | Not verified |
+| TC-13 | Switch application theme | Application theme changes | Light and dark modes displayed | Pass |
+| TC-14 | Hide or show the balance | Balance visibility changes | Balance visibility changed successfully | Pass |
+| TC-15 | Logout | User returns to the authentication screen | Authentication screen displayed | Pass |
+| TC-16 | Submit invalid login input | Validation error is displayed | Validation failed message displayed | Pass |
+| TC-17 | View transaction history | Recent transactions are displayed | Transaction history updated successfully | Pass |
 
-| Test ID | Test Case | Expected Result | Status |
-|---|---|---|---|
-| TC-01 | Create a new account | A new user account is created | To verify |
-| TC-02 | Register with an invalid email | Validation error is displayed | To verify |
-| TC-03 | Submit empty required fields | Submission is prevented | To verify |
-| TC-04 | Sign in with valid credentials | User accesses the dashboard | To verify |
-| TC-05 | Sign in with incorrect credentials | Login is rejected | To verify |
-| TC-06 | Add an income transaction | Income is recorded | To verify |
-| TC-07 | Add an expense transaction | Expense is recorded | To verify |
-| TC-08 | Enter an invalid transaction amount | Invalid amount is rejected | To verify |
-| TC-09 | View the dashboard | Financial information is displayed | To verify |
-| TC-10 | View expense analytics | Expense information is displayed | To verify |
-| TC-11 | View income analytics | Income information is displayed | To verify |
-| TC-12 | Change the profile picture | Profile picture is updated | To verify |
-| TC-13 | Switch application theme | Application theme changes | To verify |
-| TC-14 | Hide or show the balance | Balance visibility changes | To verify |
-| TC-15 | Logout | User returns to the authentication screen | To verify |
+### 11.2 Financial Calculation Verification
 
-The test cases are used to evaluate the application functionality, input validation, and user experience.
+The following transactions were entered during the mobile application demonstration.
+
+| Transaction | Type | Amount | Running Balance |
+|---|---|---:|---:|
+| Initial balance | - | $0 | $0 |
+| Company salary | Income | $1,000 | $1,000 |
+| Netflix subscription | Expense | $200 | $800 |
+| Clothing | Expense | $100 | $700 |
+| Allowance from mother | Income | $300 | $1,000 |
+
+- Total income: $1,300
+- Total expenses: $300
+- Final balance: $1,000
+
+The final balance displayed in the application matched the expected calculation.
+
+### 11.3 Input Validation and Error Handling
+
+Additional authentication tests were performed to verify that the application rejects invalid inputs and displays error messages instead of allowing unsuccessful login attempts.
+
+#### Test 1: Invalid Login Input
+
+An invalid email address and an empty password were submitted. The application rejected the input and displayed a "Validation failed" message.
+
+![Invalid Login Input](screenshots/invalid_login.jpg)
+
+#### Test 2: Empty Password
+
+A valid email format was entered while the password field was left empty. The application rejected the login attempt and displayed a "Validation failed" message.
+
+![Empty Password Validation](screenshots/empty_password.png)
+
+#### Test 3: Incorrect Login Credentials
+
+An incorrect password was entered for a registered email address. The application rejected the login attempt and displayed an "Invalid email or password" message.
+
+![Incorrect Password Validation](screenshots/incorrect_password.jpg)
+
+### 11.4 Testing Summary
+
+- Total test cases: 17
+- Passed: 13
+- Failed: 0
+- Not verified: 4
+
+The observed test results demonstrate that the core application features, financial calculations, and authentication error handling work as expected in the tested scenarios.
+
+The demonstration video provides evidence of successful application functionality, while the additional screenshots provide evidence of invalid input handling.
+
+Tests that were not performed or observed are marked as not verified. The screenshots demonstrate user-facing error handling but do not independently establish whether validation occurs before an API request or at the backend.
+ 
+
 
 ## 12. Overcoming Abstraction Roadblocks
 
-Prisma simplifies database operations by allowing developers to interact with PostgreSQL through TypeScript. However, using an ORM can sometimes make it difficult to identify the actual cause of database errors.
+Prisma ORM simplifies database operations by allowing developers to interact with PostgreSQL through TypeScript. However, database configuration, schema migrations, and integrity constraints sometimes require investigation beyond the ORM layer.
 
-Direct SQL queries can help developers understand what is happening at the database level.
+### 12.1 Problem Encountered
 
-### Development Roadblock
+During local database verification, Prisma failed to execute the migration status command:
 
-This section will document an actual database-related issue encountered during the development of FinanceTracker.
+```bash
+npx prisma migrate status
+```
 
-### Troubleshooting Process
+The following error was returned:
 
-The troubleshooting documentation will include:
+```text
+Error code: P1012
+Environment variable not found: DATABASE_URL_UNPOOLED.
+```
 
-1. Description of the problem encountered.
-2. Error or unexpected behavior observed through Prisma or the API.
-3. Direct SQL queries used to investigate the problem.
-4. Identification of the underlying cause.
-5. Changes made to resolve the problem.
-6. Verification of the solution.
+The error prevented Prisma from completing its configuration validation and connecting to the database.
 
-The purpose of this process is to demonstrate how database problems can be investigated beyond the ORM layer.
+### 12.2 Root Cause Analysis
+
+The Prisma schema required two database connection environment variables:
+
+- DATABASE_URL
+- DATABASE_URL_UNPOOLED
+
+Inspection of the local project directory revealed that the required environment configuration was missing.
+
+Instead of modifying the application code or the deployed database, a local PostgreSQL 16 database was started using Docker.
+
+```bash
+docker compose up -d postgres
+docker compose exec postgres pg_isready
+```
+
+PostgreSQL confirmed that it was accepting connections.
+
+The required environment variables were then configured to point to the local PostgreSQL database.
+
+### 12.3 Resolution
+
+After configuring the database connection, the existing Prisma migrations were applied.
+
+```bash
+npx prisma migrate deploy
+```
+
+Both migrations were successfully applied:
+
+- 20260917142607_init
+- 20260925150000_add_username
+
+The migration status was checked again:
+
+```bash
+npx prisma migrate status
+```
+
+The following result confirmed successful migration deployment:
+
+```text
+Database schema is up to date!
+```
+
+### 12.4 Investigating Beyond the ORM Layer
+
+Although Prisma reported that the migrations were successfully applied, direct SQL queries were executed to independently verify the underlying PostgreSQL schema and database integrity constraints.
+
+The username migration was selected for investigation because it introduces a required and unique username field while accounting for existing user records.
+
+The migration performs four operations:
+
+1. Adds the username column to the users table.
+2. Generates usernames for existing accounts.
+3. Applies the NOT NULL constraint.
+4. Creates a unique index to prevent duplicate usernames.
+
+#### SQL Query 1: Verify the Username Column
+
+```sql
+SELECT column_name, data_type, is_nullable
+FROM information_schema.columns
+WHERE table_name = 'users'
+AND column_name = 'username';
+```
+
+Actual result:
+
+| column_name | data_type | is_nullable |
+|---|---|---|
+| username | text | NO |
+
+The result confirmed that the username column exists and does not permit NULL values.
+
+#### SQL Query 2: Verify the Unique Index
+
+```sql
+SELECT indexname, indexdef
+FROM pg_indexes
+WHERE tablename = 'users'
+AND indexname = 'users_username_key';
+```
+
+Actual result:
+
+```sql
+CREATE UNIQUE INDEX users_username_key
+ON public.users USING btree (username);
+```
+
+The result confirmed that PostgreSQL enforces username uniqueness through a database-level unique index.
+
+Both queries were executed directly through the PostgreSQL command-line interface (psql), bypassing Prisma's ORM query abstraction.
+
+### 12.5 Troubleshooting Results
+
+| Verification | Result |
+|---|---|
+| Database configuration error identified | Successful |
+| Local PostgreSQL connection established | Successful |
+| Initial database migration applied | Successful |
+| Username migration applied | Successful |
+| Migration status verified | Successful |
+| Username NOT NULL constraint verified | Successful |
+| Username unique index verified | Successful |
+
+### 12.6 Lessons Learned
+
+This troubleshooting exercise demonstrated that ORM tools simplify application development but do not eliminate the need to understand the underlying database.
+
+Direct SQL queries provided independent verification of database structures and integrity constraints rather than relying exclusively on Prisma's migration status.
+
+The exercise also reinforced the importance of environment configuration, schema migrations, database constraints, and SQL-based troubleshooting.
+
+All troubleshooting and verification were performed in an isolated local PostgreSQL environment without modifying the deployed production database or application source code.
 
 ## 13. Mobile Application Demonstration
 
