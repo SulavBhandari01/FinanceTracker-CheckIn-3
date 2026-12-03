@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+enum CategoryType {
+  INCOME
+  EXPENSE
+}
+
+model User {
+  id            String         @id @default(uuid()) @db.Uuid
+  name          String
+  username      String         @unique
+  email         String         @unique
+  passwordHash  String         @map("password_hash")
+  baseCurrency  String         @default("USD") @map("base_currency") @db.VarChar(3)
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  categories    Category[]
+  transactions  Transaction[]
+  budgets       Budget[]
+  exchangeRates ExchangeRate[]
+
+  @@map("users")
+}
+
+model Currency {
+  code              String         @id @db.VarChar(3)
+  name              String
+  symbol            String         @db.VarChar(5)
+  transactions      Transaction[]
+  budgets           Budget[]
+  fromExchangeRates ExchangeRate[] @relation("FromCurrency")
+  toExchangeRates   ExchangeRate[] @relation("ToCurrency")
+
+  @@map("currencies")
+}
+
+model Category {
+  id           String        @id @default(uuid()) @db.Uuid
+  userId       String        @map("user_id") @db.Uuid
+  name         String
+  type         CategoryType
+  createdAt    DateTime      @default(now()) @map("created_at")
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  budgets      Budget[]
+
+  @@unique([userId, name])
+  @@index([userId, type])
+  @@map("categories")
+}
+
+model ExchangeRate {
+  id            String        @id @default(uuid()) @db.Uuid
+  userId        String        @map("user_id") @db.Uuid
+  fromCurrency  String        @map("from_currency") @db.VarChar(3)
+  toCurrency    String        @map("to_currency") @db.VarChar(3)
+  rate          Decimal       @db.Decimal(18, 8)
+  effectiveDate DateTime      @map("effective_date") @db.Date
+  createdAt     DateTime      @default(now()) @map("created_at")
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  from          Currency      @relation("FromCurrency", fields: [fromCurrency], references: [code])
+  to            Currency      @relation("ToCurrency", fields: [toCurrency], references: [code])
+  transactions  Transaction[]
+
+  @@unique([userId, fromCurrency, toCurrency, effectiveDate])
+  @@index([userId, effectiveDate])
+  @@map("exchange_rates")
+}
+
+model Transaction {
+  id              String        @id @default(uuid()) @db.Uuid
+  userId          String        @map("user_id") @db.Uuid
+  categoryId      String        @map("category_id") @db.Uuid
+  currencyCode    String        @map("currency_code") @db.VarChar(3)
+  exchangeRateId  String?       @map("exchange_rate_id") @db.Uuid
+  amount          Decimal       @db.Decimal(14, 2)
+  baseAmount      Decimal       @map("base_amount") @db.Decimal(14, 2)
+  transactionDate DateTime      @map("transaction_date") @db.Date
+  description     String?
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category        Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  currency        Currency      @relation(fields: [currencyCode], references: [code], onDelete: Restrict)
+  exchangeRate    ExchangeRate? @relation(fields: [exchangeRateId], references: [id], onDelete: Restrict)
+
+  @@index([userId, transactionDate])
+  @@index([userId, categoryId, transactionDate])
+  @@map("transactions")
+}
+
+model Budget {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  categoryId   String   @map("category_id") @db.Uuid
+  currencyCode String   @map("currency_code") @db.VarChar(3)
+  month        DateTime @db.Date
+  limitAmount  Decimal  @map("limit_amount") @db.Decimal(14, 2)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category     Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  currency     Currency @relation(fields: [currencyCode], references: [code], onDelete: Restrict)
+
+  @@unique([userId, categoryId, month])
+  @@index([userId, month])
+  @@map("budgets")
+}

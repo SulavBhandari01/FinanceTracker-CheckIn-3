@@ -1,0 +1,27 @@
+node_modules/
+dist/
+.env
+*.log
+.neon
+
+# Environment files
+.env.*
+!.env.example
+
+# macOS files
+.DS_Store
+
+# Expo files
+.expo/
+.expo-shared/
+
+# Development files
+.agents/
+.vercel/
+coverage/
+*.tsbuildinfo
+
+# AI development configuration
+.claude/
+AGENTS.md
+CLAUDE.md
